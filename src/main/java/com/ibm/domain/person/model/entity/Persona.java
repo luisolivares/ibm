@@ -3,45 +3,43 @@ package com.ibm.domain.person.model.entity;
 import com.ibm.domain.person.model.enumerated.Sexo;
 import com.ibm.domain.person.model.enumerated.TipoDocumento;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.io.Serializable;
 
-@Data
+@Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Builder
 @Entity(name = "Persona")
 @Table(name = "persona")
+@Builder
 public class Persona implements Serializable {
 
-	private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE)
-	@Column(name = "id")
-	private Integer id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @Column(name = "id")
+    private Integer id;
 
-	@Column(name = "nombres")
-	private String nombres;
+    @Column(name = "nombres", nullable = false, length = 50)
+    private String nombres;
 
-	@Column(name = "apellidos")
-	private String apellidos;
+    @Column(name = "apellidos", nullable = false, length = 50)
+    private String apellidos;
 
-	@Column(name = "edad")
-	private Integer edad;
+    @Column(name = "edad", nullable = false)
+    private Integer edad;
 
-	@Column(name = "sexo")
-	@Enumerated(EnumType.STRING)
-	private Sexo sexo;
+    @Column(name = "sexo", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private Sexo sexo;
 
-	@Column(name = "tipo_documento")
-	@Enumerated(EnumType.STRING)
-	private TipoDocumento tipoDocumento;
+    @Column(name = "tipo_documento", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private TipoDocumento tipoDocumento;
 
-	@Column(name = "documento", unique = true)
-	private String documento;
+    @Column(name = "documento", unique = true, nullable = false, length = 8)
+    private String documento;
 }
