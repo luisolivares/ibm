@@ -1,31 +1,120 @@
-version: '3.9'
-
 services:
   app:
-    container_name: app
+    container_name: ibm-app
     build: ./
-    image: 'docker-spring-boot-postgres:latest'
+    image: ibm-api-personas:latest
     ports:
-      - "8081:8080"
-    depends_on:
-      - db
+      - "8085:8085"
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/ibm
-      - SPRING_DATASOURCE_USERNAME=postgres
-      - SPRING_DATASOURCE_PASSWORD=postgres
-      - SPRING_JPA_HIBERNATE_DDL_AUTO=create-drop
+      - SERVER_PORT=8085
+      - SERVER_SERVLET_CONTEXT_PATH=/IBM
+      - SPRING_PROFILES_ACTIVE=default
+      - SPRING_REDIS_HOST=redis
+      - SPRING_REDIS_PORT=6379
+    depends_on:
+      - redis
+    networks:
+      - ibm-network
 
-  db:
-    image: 'postgres:13.1-alpine'
-    container_name: db
+  redis:
+    image: redis:7-alpine
+    container_name: redis
     restart: always
     ports:
-      - "5433:5432"
-    environment:
-      - POSTGRES_DB=ibm
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
+      - "6379:6379"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - redis-data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    networks:
+      - ibm-network
+
+  redisinsight:
+    image: redis/redisinsight:latest
+    container_name: redisinsight
+    restart: always
+    ports:
+      - "5540:5540"
+    depends_on:
+      - redis
+    environment:
+      - RIHOST=0.0.0.0
+    networks:
+      - ibm-network
+
 volumes:
-  postgres-data:
+  redis-data:
+
+networks:
+  ibm-network:
+    driver: bridge
+
+
+
+
+
+#  app:
+#    container_name: app
+#    build: ./
+#    image: docker-spring-boot-postgres-redis:latest
+#    ports:
+#      - "${SPRING_PORT}:${SPRING_PORT}"
+#    depends_on:
+#      - db
+#      - redis
+#    env_file:
+#      - .env
+#    environment:
+#      - SPRING_DATASOURCE_URL=jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+#      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
+#      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
+
+#  db:
+#    image: postgres:13.1-alpine
+#    container_name: db
+#    restart: always
+#    ports:
+#      - "${POSTGRES_PORT}:5432"
+#    env_file:
+#      - .env
+#    environment:
+#      - POSTGRES_DB=${POSTGRES_DB}
+#      - POSTGRES_USER=${POSTGRES_USER}
+#      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+#    volumes:
+#      - postgres-data:/var/lib/postgresql/data
+
+#  redis:
+#    image: redis:7-alpine
+#    container_name: redis
+#    ports:
+#      - "${REDIS_PORT}:6379"
+#    env_file:
+#      - .env
+#    volumes:
+#      - redis_data:/data
+#
+#  redisinsight:
+#    image: redis/redisinsight:latest
+#    container_name: redis-insight
+#    restart: always
+#    ports:
+#      - "9001:8001" # Puerto de acceso para la interfaz gráfica
+#    depends_on:
+#      - redis
+
+#  pgadmin:
+#    image: dpage/pgadmin4:7
+#    container_name: pgadmin
+#    ports:
+#      - "${PGADMIN_PORT}:80"
+#    env_file:
+#      - .env
+#    environment:
+#      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_DEFAULT_EMAIL}
+#      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_DEFAULT_PASSWORD}
+#    depends_on:
+#      - db
+
+#volumes:
+#  postgres-data:
+#  redis_data:
