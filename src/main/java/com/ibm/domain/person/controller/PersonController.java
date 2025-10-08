@@ -13,6 +13,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -45,10 +47,10 @@ public class PersonController {
                     @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
             }
     )
-    @GetMapping(value = "/{pageNo}/{pageSize}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Persona>> listAllPaginate(
-            @Parameter(description = "Número de página", required = true) @PathVariable("pageNo") Integer pageNo,
-            @Parameter(description = "Tamaño de página", required = true) @PathVariable("pageSize") Integer pageSize
+            @RequestParam(required = true, name = "pageNo", defaultValue = "0") @Min(0) int pageNo,
+            @RequestParam(required = true, name = "pageSize", defaultValue = "10") @Min(1) @Max(100) int pageSize
     ) {
         return responseUtils.formatOKResponse(personaService.listadoPorPaginacion(pageNo, pageSize), HttpStatus.OK);
     }

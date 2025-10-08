@@ -62,7 +62,6 @@ public class PersonServiceImpl implements PersonService {
         Pageable paging = PageRequest.of(pageNo, pageSize, Sort.by("documento"));
         Page<Persona> page = personRepository.findAll(paging);
         return page.getContent();
-        //return new ResponseApiDTO<>(page.getContent(), null);
     }
 
     @Transactional

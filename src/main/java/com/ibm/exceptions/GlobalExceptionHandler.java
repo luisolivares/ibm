@@ -27,6 +27,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ResponseApiDTO> handleValidationErrors(MethodArgumentNotValidException ex) {
+        log.info(ex.getClass().getName());
         log.error(ex.getMessage(), ex);
         final List<String> errors = new ArrayList<>();
         for (final FieldError error : ex.getBindingResult().getFieldErrors()) {
@@ -42,6 +43,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(RuntimeException.class)
     public final ResponseEntity<Map<String, List<String>>> handleRuntimeExceptions(RuntimeException ex, HttpStatusCode status) {
+        log.info(ex.getClass().getName());
         log.error(ex.getMessage(), ex);
         List<String> errors = Collections.singletonList(ex.getMessage());
         return new ResponseEntity<>(getErrorsMap(errors), new HttpHeaders(), status);
@@ -70,6 +72,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({NoHandlerFoundException.class})
     protected ResponseEntity<ResponseApiDTO> handleNoHandlerFoundException(final NoHandlerFoundException ex) {
         log.info(ex.getClass().getName());
+        log.error(ex.getMessage(), ex);
         final String error = "No handler found for " + ex.getHttpMethod() + " " + ex.getRequestURL();
         final ApiError apiError = new ApiError(HttpStatus.NOT_FOUND, ex.getLocalizedMessage(), Arrays.asList(error));
         ResponseApiDTO responseApiDTO = new ResponseApiDTO(null, apiError);
@@ -119,6 +122,8 @@ public class GlobalExceptionHandler {
     public ResponseEntity<?> handleResponseStatusException(ResponseStatusException ex) {
         // Devuelve una ResponseEntity con el código de estado y el mensaje personalizados
         // de la ResponseStatusException
+        log.info(ex.getClass().getName());
+        log.error(ex.getMessage(), ex);
         final StringBuilder builder = new StringBuilder();
         builder.append(ex.getMessage());
         final ApiError apiError = new ApiError(HttpStatus.valueOf(ex.getStatusCode().value()), ex.getLocalizedMessage(), Arrays.asList(builder.toString()));
