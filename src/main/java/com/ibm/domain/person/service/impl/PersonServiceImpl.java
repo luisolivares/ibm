@@ -3,11 +3,9 @@ package com.ibm.domain.person.service.impl;
 import com.ibm.domain.person.model.entity.Persona;
 import com.ibm.domain.person.model.enumerated.TipoDocumento;
 import com.ibm.domain.person.model.request.PersonaRequest;
-import com.ibm.domain.person.model.response.ResponseApiDTO;
 import com.ibm.domain.person.repository.PersonRepository;
 import com.ibm.domain.person.service.PersonService;
 import com.ibm.utils.ObjectMapperUtils;
-import com.ibm.utils.ResponseUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -103,7 +101,7 @@ public class PersonServiceImpl implements PersonService {
     }
 
     /**
-     *  Actualiza el caché cuando se modifica una persona existente.
+     * Actualiza el caché cuando se modifica una persona existente.
      */
     @CachePut(value = "persona", key = "#tipoDocumento + '_' + #documento")
     @Transactional

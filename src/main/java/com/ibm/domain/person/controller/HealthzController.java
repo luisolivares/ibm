@@ -35,8 +35,7 @@ public class HealthzController {
     private final ResponseUtils responseUtils;
 
     @GetMapping(value = "", produces = {MediaType.APPLICATION_JSON_VALUE})
-    public @ResponseBody
-    ResponseEntity< HashMap<String, String> > healtz() {
+    public ResponseEntity<HashMap<String, String>> healtz() {
         HashMap<String, String> response = new HashMap<>();
         response.put("API", nombre);
         response.put("Descripción", descripcion);
